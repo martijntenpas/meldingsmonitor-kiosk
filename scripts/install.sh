@@ -124,17 +124,27 @@ echo "==> Opstartsequence voor ${PRIMARY_USER}"
 install -m 0644 "${TARGET_DIR}/systemd/mm-kiosk-web.service" /etc/systemd/system/mm-kiosk-web.service
 
 systemctl daemon-reload
-systemctl enable mm-kiosk-web.service
-systemctl restart mm-kiosk-web.service
+
+echo "==> Provisioning-webserver starten en controleren"
+"${TARGET_DIR}/scripts/mm-kiosk-start-provisioning.sh"
 
 "${TARGET_DIR}/scripts/mm-kiosk-power-settings.sh" || true
 
+WEB_PORT="$(json_value web_port 2>/dev/null || echo "80")"
+
 echo
 echo "Installatie afgerond."
+echo
+echo "Controle (optioneel vóór reboot):"
+echo "  curl -fsS http://127.0.0.1:${WEB_PORT}/api/health"
+echo "  sudo systemctl status mm-kiosk-web --no-pager"
 echo
 echo "Volgende stappen:"
 echo "  1. Herstart: sudo reboot"
 echo "  2. HDMI toont daarna setup-QR of kazernescherm (via gebruiker ${PRIMARY_USER})"
 echo "  3. Instellen via http://$(hostname -I | awk '{print $1}') of:"
 echo "     sudo bash ${TARGET_DIR}/scripts/mm-kiosk-set-homepage.sh \"JOUW_URL\" complete"
+echo
+echo "Werkt 127.0.0.1 niet na reboot? Zie TROUBLESHOOTING.md of:"
+echo "  sudo bash ${TARGET_DIR}/scripts/mm-kiosk-start-provisioning.sh"
 echo

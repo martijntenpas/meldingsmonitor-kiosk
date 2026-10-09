@@ -54,7 +54,7 @@ cat > "${USER_HOME}/.config/autostart/mm-kiosk-browser.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=MeldingsMonitor Kazernescherm
-Exec=/bin/bash -lc 'sleep 3; exec ${AUTOSTART_WRAPPER}'
+Exec=/bin/bash -lc 'sleep 5; exec ${AUTOSTART_WRAPPER}'
 X-GNOME-Autostart-enabled=true
 Hidden=false
 NoDisplay=false
@@ -63,13 +63,13 @@ EOF
 cat > "${USER_HOME}/.config/systemd/user/mm-kiosk-browser.service" <<EOF
 [Unit]
 Description=MeldingsMonitor kazernescherm
-After=network-online.target graphical-session.target
-Wants=network-online.target
+After=network-online.target graphical-session.target mm-kiosk-web.service
+Wants=network-online.target mm-kiosk-web.service
 
 [Service]
 Type=simple
 Environment=XDG_RUNTIME_DIR=/run/user/${USER_ID}
-ExecStartPre=/bin/sleep 5
+ExecStartPre=/bin/sleep 8
 ExecStart=${AUTOSTART_WRAPPER}
 Restart=always
 RestartSec=5
@@ -85,7 +85,7 @@ if is_pi_desktop; then
         mkdir -p "${dir}"
         cat > "${dir}/20-mm-kiosk-browser" <<EOF
 #!/bin/sh
-sleep 3
+sleep 5
 exec ${AUTOSTART_WRAPPER}
 EOF
         chmod 0755 "${dir}/20-mm-kiosk-browser"
@@ -114,14 +114,14 @@ else
     cat > "${USER_HOME}/.config/systemd/user/mm-kiosk-browser.service" <<EOF
 [Unit]
 Description=MeldingsMonitor kazernescherm
-After=network-online.target graphical-session.target
-Wants=network-online.target
+After=network-online.target graphical-session.target mm-kiosk-web.service
+Wants=network-online.target mm-kiosk-web.service
 
 [Service]
 Type=simple
 Environment=DISPLAY=:0
 Environment=XDG_RUNTIME_DIR=/run/user/${USER_ID}
-ExecStartPre=/bin/sleep 8
+ExecStartPre=/bin/sleep 10
 ExecStart=${AUTOSTART_WRAPPER}
 Restart=always
 RestartSec=5

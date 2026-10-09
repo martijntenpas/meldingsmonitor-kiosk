@@ -51,8 +51,7 @@ if [[ -n "${PRIMARY_USER}" ]]; then
 fi
 
 systemctl daemon-reload
-systemctl enable mm-kiosk-web.service >/dev/null 2>&1 || true
-systemctl restart mm-kiosk-web.service
+"${TARGET_DIR}/scripts/mm-kiosk-start-provisioning.sh"
 
 systemctl disable mm-kiosk.service 2>/dev/null || true
 systemctl stop mm-kiosk.service 2>/dev/null || true

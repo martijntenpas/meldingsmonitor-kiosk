@@ -70,6 +70,21 @@ sudo reboot
 
 `install.sh` detecteert automatisch je gebruiker, stelt het MeldingsMonitor-bureaubladachtergrond in en configureert Chromium-autostart. Geen aparte `kiosk`-gebruiker nodig.
 
+**Controle vóór reboot** (installatie faalt als dit niet lukt):
+
+```bash
+curl -fsS http://127.0.0.1/api/health
+sudo systemctl status mm-kiosk-web --no-pager
+```
+
+Toont Chromium na reboot wel een lege pagina op `127.0.0.1`? Start de provisioning-server opnieuw:
+
+```bash
+sudo bash /opt/meldingsmonitor-kiosk/scripts/mm-kiosk-start-provisioning.sh
+```
+
+Zie [TROUBLESHOOTING.md](TROUBLESHOOTING.md) voor meer stappen.
+
 ### 4. Kazernescherm koppelen
 
 Na reboot toont het HDMI-scherm een **setup-pagina met QR-code en tekstlink**.
@@ -192,6 +207,8 @@ sudo bash scripts/mm-kiosk-update.sh
 ---
 
 ## Diagnose
+
+Uitgebreide hulp als Chromium opent maar `127.0.0.1` niet laadt: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ```bash
 sudo bash /opt/meldingsmonitor-kiosk/scripts/mm-kiosk-diagnose.sh
