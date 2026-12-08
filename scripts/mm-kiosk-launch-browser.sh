@@ -97,6 +97,36 @@ PY
 
 log_line "Open URL: ${TARGET_URL}"
 
+# The kazernescherm loads its widgets (oefeningen, regio-meldingen, statistieken) with
+# separate API calls right after the page opens. Right after boot the network or the
+# clock (a Pi has no real-time clock) is often not ready yet, so wait briefly for both.
+if [[ "${TARGET_URL}" != http://127.0.0.1* ]]; then
+    NETWORK_CHECK="${SCRIPT_DIR}/mm-kiosk-network-check.sh"
+    for attempt in $(seq 1 45); do
+        if bash "${NETWORK_CHECK}" >/dev/null 2>&1; then
+            log_line "Internet bereikbaar (poging ${attempt})."
+            break
+        fi
+        if [[ "${attempt}" -eq 45 ]]; then
+            log_line "Internet na 90 seconden nog niet bereikbaar; browser start toch."
+        fi
+        sleep 2
+    done
+
+    if command -v timedatectl >/dev/null 2>&1; then
+        for attempt in $(seq 1 30); do
+            if [[ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null || true)" == "yes" ]]; then
+                log_line "Systeemklok gesynchroniseerd ($(date '+%Y-%m-%d %H:%M:%S'))."
+                break
+            fi
+            if [[ "${attempt}" -eq 30 ]]; then
+                log_line "Systeemklok na 60 seconden niet gesynchroniseerd (nu $(date '+%Y-%m-%d %H:%M:%S')); browser start toch."
+            fi
+            sleep 2
+        done
+    fi
+fi
+
 if command -v xset >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
     xset s off || true
     xset s noblank || true

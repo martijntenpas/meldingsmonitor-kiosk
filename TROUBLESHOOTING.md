@@ -125,6 +125,28 @@ Voor **WiFi wijzigen** en de webinterface later is **`mm-kiosk-web` alsnog nodig
 
 ---
 
+## Widgets blijven op "Gegevens laden..." staan
+
+Het kazernescherm zelf laadt, maar widgets zoals **oefeningen**, **recente meldingen regio** en **statistieken** blijven een loader tonen. Die widgets worden na het openen van de pagina apart opgehaald via `/api/station-screens/<key>/incidents`. Mislukt dat verzoek, dan blijft de loader staan.
+
+Sinds de update van het kazernescherm verschijnt na drie mislukte pogingen een melding met de reden (`time-out`, `geen verbinding`, `HTTP 4xx/5xx` of `weergavefout`). Controleer op de kiosk:
+
+```bash
+# Klok: moet "System clock synchronized: yes" tonen en de juiste tijd
+timedatectl
+
+# API vanaf de kiosk zelf (vervang JOUW_KEY)
+curl -sS -o /dev/null -w "%{http_code} %{time_total}s\n" \
+  "https://meldingsmonitor.nl/api/station-screens/JOUW_KEY/incidents"
+
+# Browserlog: wachtte de kiosk op internet en klok?
+tail -n 30 /var/log/mm-kiosk-browser.log
+```
+
+Wil je de browserconsole zien? Start Chromium tijdelijk met `--remote-debugging-port=9222`, maak vanaf je laptop een tunnel met `ssh -L 9222:127.0.0.1:9222 gebruiker@<ip>` en open `chrome://inspect` in Chrome op je laptop.
+
+---
+
 ## Info voor ondersteuning
 
 Stuur bij vragen het resultaat van:
